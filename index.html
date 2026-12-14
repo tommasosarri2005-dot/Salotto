@@ -542,6 +542,21 @@ body.ingame .toast{bottom:auto;top:calc(var(--st) + 64px);transform:translate(-5
 .cin{text-align:center;padding:24px;width:100%;max-width:340px}
 .cin .big{font-size:64px}.cin .t{font-weight:900;font-size:26px;margin-top:6px}.cin .s{color:var(--muted);font-weight:700;margin-top:4px}.cin .btn{margin-top:20px}
 .liarstamp{position:absolute;left:50%;top:45%;z-index:9;padding:10px 22px;border:6px solid var(--danger);color:var(--danger);background:var(--bg);border-radius:16px;font-weight:900;font-size:44px;pointer-events:none;white-space:nowrap}
+.sutop{display:flex;align-items:center;gap:14px;margin-bottom:16px;padding:12px 14px}
+.sutop .art{width:64px;height:56px;display:flex;align-items:center;justify-content:center;font-size:30px;flex:none}
+.sutop .art .mini{width:62px;padding:4px;gap:2px;border-radius:9px}.sutop .art .minid{width:54px;margin:0;padding:3px}
+.sutop .art .rifart{width:56px;height:50px}.sutop .art .rifart b{font-size:24px}
+.sutop .art .diceart svg{width:28px;height:28px}
+.sutop .tn{font-weight:900;font-size:20px}.sutop .ts{font-size:13px;color:var(--muted);font-weight:700}
+.gpick{display:grid;gap:10px;margin-top:6px}
+.gpick button{display:flex;align-items:center;gap:14px;padding:10px 14px;text-align:left}
+.rsig.semabox{background:#2a2a2e;transform:none}
+.rsig.semabox .s{color:#ffffffb0}.rsig.semabox.go{background:#1f3a2b}
+.sema{display:flex;gap:8px;justify-content:center;padding:6px 10px 8px}
+.sema .sc{background:#111;border-radius:14px;padding:6px;display:flex;flex-direction:column;gap:6px;box-shadow:inset 0 2px 0 #ffffff12}
+.sema .sl{width:30px;height:30px;border-radius:50%;background:#3a1416;box-shadow:inset 0 3px 6px #0008;transition:background .05s,box-shadow .05s}
+.sema .sc.on .sl{background:radial-gradient(circle at 40% 35%,#ff8a80,#ff1f1f 55%,#b00000);box-shadow:0 0 14px #ff2a2a,0 0 30px #ff2a2a88}
+.rsig .via{font-family:'Bebas Neue';font-size:46px;color:#3CFF8A;letter-spacing:.06em;line-height:1}
 </style>
 </head>
 <body>
@@ -550,7 +565,7 @@ body.ingame .toast{bottom:auto;top:calc(var(--st) + 64px);transform:translate(-5
   <div class="scroll" id="homeBody" style="padding-top:calc(var(--st) + 20px)"></div>
 </section>
 <section id="setup" class="screen">
-  <div class="topbar"><button class="rb" id="suBack" aria-label="Indietro"></button><div class="t">Chi gioca?</div><span style="width:46px"></span></div>
+  <div class="topbar"><button class="rb" id="suBack" aria-label="Indietro"></button><div class="t" id="suTitle">Chi gioca?</div><span style="width:46px"></span></div>
   <div class="scroll" id="suBody"></div>
 </section>
 <section id="pairs" class="screen">
@@ -753,6 +768,9 @@ function finishDama(winner){
 }
 async function proposeDraw(){
   if(!G||G.over||G.lock||G.kind!=='dama'||G.thinking||isRobot(G.prof[G.turn]))return;
+  const rb=[0,1].find(i=>isRobot(G.prof[i]));
+  if(rb!==undefined){if(!(await confirmSheet('Proporre la patta?','Il Robot accetta solo se non sta vincendo.','Proponi')))return;if(!G||G.over)return;
+    const v=AI.dama.ev(G.b,rb);if(v>40){toast('🤖 Il Robot rifiuta: si gioca!');return}toast('🤖 Il Robot accetta la patta');recordResult(null,false);const gid=G.id;drawAnim(()=>{if(live(gid))afterGame(null)});return}
   if(!(await confirmSheet('Patta?',`${esc(G.prof[0].name)} e ${esc(G.prof[1].name)}, siete d'accordo a chiudere la partita in pareggio?`,'Sì, patta')))return;
   recordResult(null,false);const gid=G.id;drawAnim(()=>{if(live(gid))afterGame(null)});
 }
@@ -950,7 +968,6 @@ function caosRobotPlan(me){
 }
 
 /* =================== DUELLO DI RIFLESSI =================== */
-const RIF_DECOYS=[{t:'🐌',s:'Non ancora!'},{t:'❌',s:'Falso!'},{t:'🙈',s:'Aspetta…'},{t:'🥔',s:'Una patata'}];
 function renderRif(){
   const z=i=>{const pc=G.pcs[i];return `<div class="rz ${i?'top':'bot'}" data-p="${i}" style="--zc:${pc.color}"><div class="rzp">${pieceSVG(pc)}</div><div class="rzt">${esc(G.prof[i].name)}${isRobot(G.prof[i])?' 🤖':''}</div><div class="rzm" id="rzm${i}"></div></div>`};
   $('#tableArea').innerHTML=`<div class="rif" id="rif">${z(1)}<div class="rmid"><div class="rsig" id="rsig"></div><div class="rdots" id="rdots"></div></div>${z(0)}</div>`;
@@ -964,22 +981,31 @@ function rifClear(){(G.rs.timers||[]).forEach(clearTimeout);G.rs.timers=[]}
 function rifLater(fn,ms){const gid=G.id;const t=setTimeout(()=>{if(live(gid))fn()},ms);G.rs.timers.push(t);return t}
 function rifSig(html,cls=''){const s=$('#rsig');s.className='rsig '+cls;s.innerHTML=html}
 function rifMsg(i,t){const m=$('#rzm'+i);if(m)m.textContent=t||''}
-function rifStart(){rifSig(`<div class="big">⚡</div><div class="t">Il primo a 3 vince</div><div class="s">Tocca la tua metà appena compare il segnale.<br>Se tocchi prima, perdi il round.</div>`);rifLater(rifRound,2400)}
+function semaHTML(sub){return `<div class="sema" id="sema">${[0,1,2,3,4].map(i=>`<div class="sc"><i class="sl" data-i="${i}"></i><i class="sl" data-i="${i}"></i></div>`).join('')}</div><div class="s" id="semaS">${sub||''}</div>`}
+function semaSet(n){document.querySelectorAll('#sema .sc').forEach((c,i)=>c.classList.toggle('on',i<n))}
+function semaSub(t){const s=$('#semaS');if(s)s.innerHTML=t}
+function rifStart(){rifSig(`<div class="big">🏁</div><div class="t">Il primo a 3 vince</div><div class="s">Si accendono 5 luci rosse.<br>Quando si <b>spengono tutte</b>, tocca la tua metà!<br>Se tocchi prima, perdi il round.</div>`);rifLater(rifRound,3200)}
 function rifRound(){
   const R=G.rs;rifClear();R.round++;R.taps=[null,null];R.fs=[false,false];R.state='wait';R.decided=false;G.moves.push({round:R.round});setBands();
-  document.querySelectorAll('.rz').forEach(z=>z.classList.remove('win','lose','go','fs'));rifMsg(0);rifMsg(1);
-  rifSig(`<div class="t">Round ${R.round}</div><div class="s">Pronti…</div>`,'ready');sfx('tick');
-  rifLater(()=>{rifSig(`<div class="t">Attenzione…</div>`,'ready')},900);
-  const delay=1800+Math.random()*3200;
-  if(R.round>=2&&Math.random()<.45){const dt=900+Math.random()*(delay-1300);const dc=pick(RIF_DECOYS);
-    rifLater(()=>{if(R.state!=='wait')return;R.state='decoy';rifSig(`<div class="big">${dc.t}</div><div class="t">${dc.s}</div>`,'decoy');sfx('pop');rifRobotDecoy();
-      rifLater(()=>{if(R.state==='decoy'){R.state='wait';rifSig(`<div class="t">Attenzione…</div>`,'ready')}},650)},dt)}
-  rifLater(()=>{if(R.state!=='wait'&&R.state!=='decoy')return;R.state='go';R.t0=performance.now();
-    rifSig(`<div class="go">ORA!</div>`,'go');document.querySelectorAll('.rz').forEach(z=>z.classList.add('go'));
+  document.querySelectorAll('.rz').forEach(z=>z.classList.remove('win','lose','go','fs','tapped'));rifMsg(0);rifMsg(1);
+  rifSig(semaHTML(`Round ${R.round} · occhi sul semaforo`),'semabox');semaSet(0);
+  const STEP=850,lit0=700;
+  for(let i=1;i<=5;i++)rifLater(()=>{if(R.state!=='wait')return;semaSet(i);if(DB.settings.sound)tone(520,0,.09,.12,'square')},lit0+(i-1)*STEP);
+  const allOn=lit0+4*STEP,hold=250+Math.random()*2750,goAt=allOn+hold;
+  /* trucchi del semaforo (dal 2° round) */
+  if(R.round>=2&&Math.random()<.45&&hold>900){const at=allOn+250+Math.random()*(hold-900),kind=Math.random()<.5?'flick':'one';
+    rifLater(()=>{if(R.state!=='wait')return;R.state='decoy';
+      const cs=[...document.querySelectorAll('#sema .sc')],k=(Math.random()*5)|0,off=kind==='flick'?[k,(k+1+((Math.random()*3)|0))%5]:[k];
+      off.forEach(x=>cs[x]&&cs[x].classList.remove('on'));if(DB.settings.sound)tone(300,0,.05,.05,'square');
+      rifLater(()=>{if(R.state==='decoy')semaSet(5)},420);
+      rifRobotDecoy();
+      rifLater(()=>{if(R.state==='decoy'){R.state='wait';semaSet(5)}},560)},at)}
+  rifLater(()=>{if(R.state!=='wait'&&R.state!=='decoy')return;R.state='go';R.t0=performance.now();semaSet(0);$('#rsig').classList.add('go');semaSub('<b class="via">VIA!</b>');
+    document.querySelectorAll('.rz').forEach(z=>z.classList.add('go'));
     if(DB.settings.sound){tone(1046,0,.25,.16,'square');tone(1568,0,.2,.08)}
     rifRobotGo();
-    rifLater(()=>{if(R.state==='go'&&!R.decided){R.state='void';rifSig(`<div class="t">Nessuno ha toccato 😴</div><div class="s">Si ripete il round</div>`);R.round--;G.moves.pop();rifLater(rifRound,1600)}},3000)},delay);
-  if(isRobot(G.prof[0])||isRobot(G.prof[1])){if(AI.rif.jump())rifLater(()=>{const r=isRobot(G.prof[0])?0:1;if(R.state==='wait')rifTap(r,performance.now())},500+Math.random()*(delay-600))}
+    rifLater(()=>{if(R.state==='go'&&!R.decided){R.state='void';$('#rsig').classList.remove('go');rifSig(`<div class="t">Nessuno ha toccato 😴</div><div class="s">Si ripete il round</div>`);document.querySelectorAll('.rz').forEach(z=>z.classList.remove('go'));R.round--;G.moves.pop();rifLater(rifRound,1600)}},3000)},goAt);
+  if(isRobot(G.prof[0])||isRobot(G.prof[1])){if(AI.rif.jump())rifLater(()=>{const r=isRobot(G.prof[0])?0:1;if(R.state==='wait')rifTap(r,performance.now())},allOn+Math.random()*Math.max(100,hold-150))}
 }
 function rifRobotGo(){[0,1].forEach(i=>{if(isRobot(G.prof[i])){const rt=AI.rif.reaction();rifLater(()=>rifTap(i,G.rs.t0+rt),rt)}})}
 function rifRobotDecoy(){[0,1].forEach(i=>{if(isRobot(G.prof[i])&&AI.rif.decoyFail())rifLater(()=>{if(G.rs.state==='decoy')rifTap(i,performance.now())},230+Math.random()*120)})}
@@ -987,7 +1013,7 @@ function rifTap(i,ts){
   const R=G.rs;if(!R||R.over)return;
   if(R.state==='idle'||R.state==='void'||R.state==='result')return;
   if(R.state==='wait'||R.state==='decoy'){if(R.decided)return;R.decided=true;R.fs[i]=true;rifClear();
-    document.querySelector(`.rz[data-p="${i}"]`).classList.add('fs');rifMsg(i,R.state==='decoy'?'Hai toccato il segnale finto!':'Partenza falsa!');
+    document.querySelector(`.rz[data-p="${i}"]`).classList.add('fs');rifMsg(i,R.state==='decoy'?'Ci sei cascato! 😏':'Partenza anticipata!');
     if(DB.settings.sound){tone(220,110,.35,.15,'square')}
     rifEnd(1-i,R.state==='decoy'?'decoy':'early');return}
   if(R.state==='go'){if(R.taps[i]!==null)return;R.taps[i]=Math.max(1,Math.round(ts-R.t0));
@@ -998,10 +1024,10 @@ function rifEnd(w,why){
   const R=G.rs;R.state='result';rifClear();R.score[w]++;rifDots();
   document.querySelectorAll('.rz').forEach(z=>z.classList.remove('go','tapped'));
   document.querySelector(`.rz[data-p="${w}"]`).classList.add('win');document.querySelector(`.rz[data-p="${1-w}"]`).classList.add('lose');
-  const name=i=>esc(G.prof[i].name),t=i=>R.fs[i]?'partenza falsa':R.taps[i]===null?'—':R.taps[i]+' ms';
+  const name=i=>esc(G.prof[i].name),t=i=>R.fs[i]?'anticipato':R.taps[i]===null?'—':R.taps[i]+' ms';
   const maxT=Math.max(400,...R.taps.filter(x=>x!==null))*1.15;
   const bar=i=>`<div class="rb2"><span class="n">${name(i)}</span><div class="tr"><i class="mk" data-t="${R.fs[i]?0:R.taps[i]===null?-1:R.taps[i]}" style="background:${G.pcs[i].color}"></i></div><span class="ms">${t(i)}</span></div>`;
-  rifSig(`<div class="t">Round a ${name(w)}!</div>${why==='fast'?`<div class="rep"><div class="s">Replay al rallentatore 🎥</div>${bar(1)}${bar(0)}</div>`:`<div class="s">${why==='decoy'?name(1-w)+' è cascato nel segnale finto 😏':name(1-w)+' ha anticipato 😬'}</div>`}<div class="s tap">Tocca per continuare</div>`,'res');
+  rifSig(`<div class="t">Round a ${name(w)}!</div>${why==='fast'?`<div class="rep"><div class="s">Replay al rallentatore 🎥</div>${bar(1)}${bar(0)}</div>`:`<div class="s">${why==='decoy'?name(1-w)+' è cascato nel trucco del semaforo 😏':name(1-w)+' è partito prima del via 😬'}</div>`}<div class="s tap">Tocca per continuare</div>`,'res');
   if(why==='fast'){document.querySelectorAll('.rep .mk').forEach(m=>{const tt=+m.dataset.t;if(tt<0){m.style.display='none';return}
     m.animate([{left:'0%'},{left:Math.min(100,tt/maxT*100)+'%'}],{duration:Math.max(400,tt*7),easing:'linear',fill:'forwards'})})}
   sfx(R.score[w]>=3?'win':'pop');
@@ -1334,7 +1360,8 @@ function renderPair(){
     <div class="h">Andamento</div><div class="card chart">${chartSVG(st.series,A,B)}</div>
     ${st.ser.length?`<div class="h">Serie e poste</div><div class="card hist">${serRows}</div>`:''}
     ${st.n?`<div class="h">Ultime partite</div><div class="card hist">${st.ms.slice(-12).reverse().map(m=>{const w=playerById(m.winner);return `<div class="hrow"><div class="dot">${w?pieceSVG(avatarPiece(w)):'<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="none" stroke="currentColor" stroke-width="8" opacity=".3"/></svg>'}</div><span class="t">${w?'Vinta da '+esc(w.name):'Pareggio'} <span class="stake">· ${GAMES[m.game||'forza4']}</span>${m.double?' <span class="stake">· raddoppio</span>':m.series?' <span class="stake">· serie</span>':''}</span><span class="when">${ago(m.ts)}</span></div>`}).join('')}</div>`:''}`;
-  $('#paPlay').onclick=()=>openSetup([a,b]);
+  $('#paPlay').onclick=()=>{const s=sheet(`<h2>A cosa giocate?</h2><div class="gpick">${Object.keys(GAMES).map(k=>`<button class="card press" data-g="${k}"><div class="sutop" style="margin:0;padding:0"><div class="art">${gameArt(k)}</div><div><div class="tn">${GAMES[k]}</div><div class="ts">${GSUB[k]}</div></div></div></button>`).join('')}</div>`);
+    s.el.querySelectorAll('[data-g]').forEach(x=>x.onclick=()=>{s.close();sfx('tick');setTimeout(()=>openSetup([a,b],x.dataset.g),220)})};
 }
 function chartSVG(series,A,B){
   if(series.length<3)return `<div class="empty" style="padding:16px 6px">Gioca qualche partita e qui vedrai chi sta prendendo il largo.</div>`;
@@ -1379,7 +1406,8 @@ function slotHTML(i){const p=SU.p[i];const lab=i===0?'Giocatore 1 · sotto':'Gio
   return `<button class="card slot press" data-slot="${i}">${p?avatarHTML(p):`<span class="empty-av">${I.user}</span>`}<div class="w"><div class="k">${lab}${p&&p.guest?' · ospite':''}</div><div class="nm">${p?esc(p.name):'Scegli…'}</div></div><span class="chev">${I.chev}</span></button>`}
 function renderSetup(){
   const guest=SU.p.some(p=>p&&p.guest);
-  let h=`<div class="gchips">${Object.keys(GAMES).map(k=>`<button data-game="${k}" class="${SU.game===k?'on':''}">${GSHORT[k]}</button>`).join('')}</div>${slotHTML(1)}<div class="swap"><button id="suSwap" aria-label="Scambia">${I.swap}</button></div>${slotHTML(0)}
+  $('#suTitle').textContent=GAMES[SU.game];
+  let h=`<div class="card sutop"><div class="art">${gameArt(SU.game)}</div><div><div class="tn">Chi gioca?</div><div class="ts">${GSUB[SU.game]}</div></div></div>${slotHTML(1)}<div class="swap"><button id="suSwap" aria-label="Scambia">${I.swap}</button></div>${slotHTML(0)}
     <div class="h">Modalità</div><div class="seg">${[[1,'Partita singola'],[3,'Al meglio di 3'],[5,'Al meglio di 5']].map(([v,n])=>`<button data-len="${v}" class="${SU.len===v?'on':''}">${n}</button>`).join('')}</div>`;
   if(SU.len>1){h+=`<div class="h">Posta in gioco</div><div class="seg">${[['nessuna','Nessuna'],['normale','Normale'],['segreta','Segreta 🙈']].map(([v,n])=>`<button data-stake="${v}" class="${SU.stake===v?'on':''}">${n}</button>`).join('')}</div>`;
     if(SU.stake==='normale')h+=`<div class="fld"><input class="inp" id="suText" maxlength="60" placeholder="Cosa vi giocate?" value="${esc(SU.text)}" autocomplete="off"></div><div class="sugg">${SUGG.normale.map(s=>`<button data-sugg="${esc(s)}">${esc(s)}</button>`).join('')}</div>`;
@@ -1391,7 +1419,6 @@ function renderSetup(){
   const B=$('#suBody');
   B.querySelectorAll('[data-slot]').forEach(b=>b.onclick=()=>pickPlayer(+b.dataset.slot));
   $('#suSwap').onclick=()=>{SU.p.reverse();sfx('tick');renderSetup()};
-  B.querySelectorAll('[data-game]').forEach(b=>b.onclick=()=>{SU.game=b.dataset.game;sfx('tick');renderSetup()});
   B.querySelectorAll('[data-len]').forEach(b=>b.onclick=()=>{SU.len=+b.dataset.len;if(SU.len===1)SU.stake='nessuna';sfx('tick');renderSetup()});
   B.querySelectorAll('[data-stake]').forEach(b=>b.onclick=()=>{SU.stake=b.dataset.stake;sfx('tick');renderSetup()});
   B.querySelectorAll('[data-kind]').forEach(b=>b.onclick=()=>{SU.kind=b.dataset.kind;sfx('tick');renderSetup()});
@@ -1400,7 +1427,7 @@ function renderSetup(){
   $('#suGo').onclick=goSetup;
 }
 function pickPlayer(i){
-  const other=SU.p[1-i];const list=DB.players.filter(p=>(!other||p.id!==other.id));
+  const other=SU.p[1-i];const list=DB.players.filter(p=>!p.robot&&(!other||p.id!==other.id));
   const s=sheet(`<h2>${i===0?'Giocatore 1':'Giocatore 2'}</h2><p class="sub">${i===0?'Sotto la griglia':'Sopra la griglia'}</p>
     <div class="pick">${list.map(p=>`<button class="card rv press" data-id="${p.id}">${avatarHTML(p)}<div class="w"><div class="nm">${esc(p.name)}</div></div></button>`).join('')}</div>
     <div class="row3" style="margin-top:14px"><button class="btn soft" id="ppNew">${I.plus}Nuovo</button><button class="btn soft" id="ppGuest">${I.user}Ospite</button>${other&&isRobot(other)?'':`<button class="btn soft" id="ppBot">🤖 Robot</button>`}</div>`);
