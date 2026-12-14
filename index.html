@@ -570,6 +570,22 @@ body.ingame .toast{bottom:auto;top:calc(var(--st) + 64px);transform:translate(-5
 .rules .rb2x b{font-weight:900}
 .rules .rb2x ul{margin:6px 0 0;padding-left:18px}.rules .rb2x li{margin:4px 0}
 .rules .rb2x .tip{margin-top:8px;padding:8px 12px;border-radius:12px;background:var(--card);font-size:14px;color:var(--muted)}
+.pairhead{margin-top:18px}
+.pbadge{display:inline-block;font-size:12px;font-weight:900;color:#fff;background:var(--danger);padding:3px 9px;border-radius:99px;margin-left:6px;vertical-align:middle;letter-spacing:0}
+.proms{padding:6px}
+.prom{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px 10px;border-radius:16px;transition:background .2s,opacity .3s}
+.prom+.prom{border-top:1px solid var(--line);border-radius:0}
+.pchk{width:30px;height:30px;border-radius:10px;border:3px solid var(--line);display:grid;place-items:center;flex:none;color:transparent;transition:all .25s cubic-bezier(.3,1.5,.5,1)}
+.pchk svg{width:18px;height:18px}
+.prom.done .pchk{background:#2E9E5B;border-color:#2E9E5B;color:#fff;transform:rotate(-8deg)}
+.pw2{flex:1;min-width:0}
+.pt{font-weight:900;font-size:16px}
+.prom.done .pt{text-decoration:line-through;opacity:.55}
+.pk{font-size:12px;font-weight:700;color:var(--muted);margin-top:2px}
+.pav{width:34px;height:34px;flex:none}
+.pnone{padding:14px;text-align:center;font-weight:800;color:var(--muted)}
+.pmore{width:100%;padding:10px;font-weight:900;font-size:14px;color:var(--muted);border-top:1px solid var(--line)}
+.pdone .plist2{display:none}.pdone.all .plist2{display:block}
 </style>
 </head>
 <body>
@@ -1324,7 +1340,7 @@ function renderHome(){
   document.querySelectorAll('#homeBody [data-pair]').forEach(b=>b.onclick=()=>{const[a,c]=b.dataset.pair.split('|');openPair(a,c)});
 }
 function pairRow(a,b){const A=playerById(a),B=playerById(b),st=pairStats(a,b),sk=streakTxt(st);
-  return `<button class="card pair press" data-pair="${a}|${b}"><div class="avs">${avatarHTML(A)}${avatarHTML(B)}</div><div class="w"><div class="nm">${esc(A.name)} e ${esc(B.name)}</div><div class="meta">${gameSplit(st)||('ultima: '+ago(st.last&&st.last.ts))}${st.ser.length?` · serie ${st.sa}–${st.sb}`:''}</div></div>
+  return `<button class="card pair press" data-pair="${a}|${b}"><div class="avs">${avatarHTML(A)}${avatarHTML(B)}</div><div class="w"><div class="nm">${esc(A.name)} e ${esc(B.name)}</div><div class="meta">${gameSplit(st)||('ultima: '+ago(st.last&&st.last.ts))}${st.ser.length?` · serie ${st.sa}–${st.sb}`:''}</div>${pendingProms(a,b)?`<div class="pbadge" style="margin:5px 0 0;white-space:nowrap">🤝 ${pendingProms(a,b)} da mantenere</div>`:''}</div>
   <div class="sc num"><span class="${st.wa<st.wb?'lo':''}">${st.wa}</span><span class="d">–</span><span class="${st.wb<st.wa?'lo':''}">${st.wb}</span></div></button>`}
 
 /* =================== GIOCATORE =================== */
@@ -1363,6 +1379,7 @@ function renderPair(){
       <div class="f">${st.n} partit${st.n===1?"a":"e"} · ${st.d===1?'1 pareggio':st.d+' pareggi'}${streakTxt(st)?' · '+streakTxt(st):''}</div></div>
     ${Object.keys(GAMES).filter(k=>st.g[k]).length?`<div class="gsplit">${Object.keys(GAMES).filter(k=>st.g[k]).map(k=>{const x=st.g[k];const lead=x.wa===x.wb?'pari':x.wa>x.wb?esc(A.name):esc(B.name);return `<div class="card gs1"><div class="k">${GAMES[k]}</div><div class="v num">${x.wa}–${x.wb}</div><div class="k">${x.n} partit${x.n===1?'a':'e'} · ${x.wa===x.wb?'in parità':'in testa '+lead}</div></div>`}).join('')}</div>`:''}
     <div style="margin-top:14px"><button class="btn" id="paPlay">${I.play}Gioca</button></div>
+    ${promHTML(st)}
     <div class="h">Statistiche</div><div class="stats">
       <div class="card stat"><div class="v num">${st.sa}–${st.sb}</div><div class="k">Serie vinte</div></div>
       <div class="card stat"><div class="v num">${st.n}</div><div class="k">Partite</div></div>
@@ -1373,9 +1390,26 @@ function renderPair(){
     <div class="h">Andamento</div><div class="card chart">${chartSVG(st.series,A,B)}</div>
     ${st.ser.length?`<div class="h">Serie e poste</div><div class="card hist">${serRows}</div>`:''}
     ${st.n?`<div class="h">Ultime partite</div><div class="card hist">${st.ms.slice(-12).reverse().map(m=>{const w=playerById(m.winner);return `<div class="hrow"><div class="dot">${w?pieceSVG(avatarPiece(w)):'<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="none" stroke="currentColor" stroke-width="8" opacity=".3"/></svg>'}</div><span class="t">${w?'Vinta da '+esc(w.name):'Pareggio'} <span class="stake">· ${GAMES[m.game||'forza4']}</span>${m.double?' <span class="stake">· raddoppio</span>':m.series?' <span class="stake">· serie</span>':''}</span><span class="when">${ago(m.ts)}</span></div>`}).join('')}</div>`:''}`;
+  document.querySelectorAll('#paBody [data-prom]').forEach(x=>x.onclick=()=>toggleProm(x.dataset.prom,x));
+  const pm=$('#promMore');if(pm)pm.onclick=()=>{pm.parentElement.classList.toggle('all');sfx('tick')};
   $('#paPlay').onclick=()=>{const s=sheet(`<h2>A cosa giocate?</h2><div class="gpick">${Object.keys(GAMES).map(k=>`<button class="card press" data-g="${k}"><div class="sutop" style="margin:0;padding:0"><div class="art">${gameArt(k)}</div><div><div class="tn">${GAMES[k]}</div><div class="ts">${GSUB[k]}</div></div></div></button>`).join('')}</div>`);
     s.el.querySelectorAll('[data-g]').forEach(x=>x.onclick=()=>{s.close();sfx('tick');setTimeout(()=>openSetup([a,b],x.dataset.g),220)})};
 }
+/* ---- promesse (poste da mantenere) ---- */
+function promList(st){return st.ser.filter(s=>s.outcome&&s.outcome.status==='incassata'&&s.outcome.text).sort((x,y)=>(y.outcome.doneTs||y.ts)-(x.outcome.doneTs||x.ts))}
+function promHTML(st){const L=promList(st);if(!L.length)return'';
+  const todo=L.filter(s=>!s.outcome.done),done=L.filter(s=>s.outcome.done);
+  const row=s=>{const o=s.outcome,D=playerById(o.debtor),C=playerById(o.creditor);
+    return `<button class="prom press ${o.done?'done':''}" data-prom="${s.id}"><span class="pchk">${I.check}</span><div class="pw2"><div class="pt">${esc(o.text)}${o.mult>1?` <span class="mult" style="font-size:12px;margin-left:4px">×${o.mult}</span>`:''}</div><div class="pk">${D?esc(D.name):'?'} → ${C?esc(C.name):'?'} · ${s.game?GSHORT[s.game]+' · ':''}${o.done?'mantenuta '+ago(o.doneTs):ago(s.ts)}</div></div>${D?`<div class="pav">${pieceSVG(avatarPiece(D))}</div>`:''}</button>`};
+  return `<div class="h">Promesse ${todo.length?`<span class="pbadge">${todo.length} da mantenere</span>`:''}</div>
+    <div class="card proms">${todo.length?todo.map(row).join(''):`<div class="pnone">Tutte mantenute 🎉</div>`}
+    ${done.length?`<div class="pdone"><button class="pmore" id="promMore">Mantenute (${done.length})</button><div class="plist2">${done.map(row).join('')}</div></div>`:''}</div>`}
+function toggleProm(id,el){const s=DB.series.find(x=>x.id===id);if(!s||!s.outcome)return;const o=s.outcome;
+  o.done=!o.done;o.doneTs=o.done?Date.now():null;save();
+  if(o.done){sfx('stamp');const b=el.getBoundingClientRect();winFx('coriandoli','#2E9E5B',.6);sparkle(b.left+30,b.top+b.height/2,14);el.classList.add('done');
+    el.animate([{transform:'scale(1)'},{transform:'scale(1.04)'},{transform:'scale(1)'}],{duration:350});setTimeout(()=>{renderPair();renderHome()},700)}
+  else{sfx('tick');renderPair();renderHome()}}
+function pendingProms(a,b){return DB.series.filter(s=>samePair(s,a,b)&&s.outcome&&s.outcome.status==='incassata'&&s.outcome.text&&!s.outcome.done).length}
 function chartSVG(series,A,B){
   if(series.length<3)return `<div class="empty" style="padding:16px 6px">Gioca qualche partita e qui vedrai chi sta prendendo il largo.</div>`;
   const W=320,H=110,n=series.length-1,m=Math.max(1,...series.map(Math.abs)),x=i=>i/n*W,y=v=>H/2-v/m*(H/2-6);
