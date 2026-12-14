@@ -855,7 +855,7 @@ function renderDama(){
   $('#dpc').onclick=e=>{const t=e.target.closest('.dp');if(!t)return;damaTap(+t.style.getPropertyValue('--r'),+t.style.getPropertyValue('--c'))};
 }
 function layoutDama(){if(!G)return;const a=$('#tableArea'),W=a.clientWidth,H=a.clientHeight;const cell=Math.max(26,Math.floor(Math.min((W-24)/8.36,(H-10)/8.36)));const pad=Math.round(cell*.18);
-  const t=$('#table').style;t.setProperty('--cell',cell+'px');t.setProperty('--pad',pad+'px');t.setProperty('--d',(cell*.84)+'px');G.cell=cell;G.pad=pad}
+  const t=$('#table').style;t.setProperty('--cell',cell+'px');t.setProperty('--pad',pad+'px');t.setProperty('--d',(cell*.84)+'px');G.cell=cell;G.pad=pad;centerTable()}
 function damaClear(){document.querySelectorAll('#dsq .tgt,#dsq .from').forEach(x=>x.classList.remove('tgt','from'));document.querySelectorAll('#dpc .must,#dpc .sel').forEach(x=>x.classList.remove('must','sel'))}
 function damaTurn(){
   if(!G||G.over)return;damaClear();G.sel=null;G.prefix=[];G.cands=[];
@@ -1684,7 +1684,12 @@ async function exitGame(){
 }
 function leaveGame(){if(G&&G.rs)rifClear();G=null;S=null;renderHome();if(setupBack==='pairs'&&openPr&&playerById(openPr[0])&&playerById(openPr[1])){renderPair();show('pairs',true)}else show('home',true)}
 function layoutGame(){if(!G)return;if(G.kind==='dama')return layoutDama();if(G.kind==='riflessi'||G.kind==='dadi')return;const a=$('#tableArea'),W=a.clientWidth,H=a.clientHeight;const cell=Math.max(28,Math.floor(Math.min((W-24)/7.36,(H-10)/7.4)));const pad=Math.round(cell*.18);
-  const t=$('#table').style;t.setProperty('--cell',cell+'px');t.setProperty('--pad',pad+'px');t.setProperty('--d',(cell*.84)+'px');G.cell=cell;G.pad=pad}
+  const t=$('#table').style;t.setProperty('--cell',cell+'px');t.setProperty('--pad',pad+'px');t.setProperty('--d',(cell*.84)+'px');G.cell=cell;G.pad=pad;centerTable()}
+/* centra la tavola rispetto allo schermo (non solo allo spazio tra le due fasce) */
+function centerTable(){const t=$('#table'),st=$('#stage'),a=$('#tableArea');if(!t||!st||!a)return;t.style.transform='';
+  const A=a.getBoundingClientRect(),T=t.getBoundingClientRect(),S=st.getBoundingClientRect();
+  let dy=innerHeight/2-(S.top+S.height/2);dy=Math.max(A.top+4-T.top,Math.min(A.bottom-4-T.bottom,dy));
+  if(Math.abs(dy)>1)t.style.transform=`translateY(${Math.round(dy)}px)`}
 addEventListener('resize',()=>{if(current==='game')layoutGame()});
 function buildGrid(done){const hs=document.querySelectorAll('#holes .hole');hs.forEach(h=>h.classList.add('pop'));
   if(!lowfx())hs.forEach((h,i)=>{if(i%7===0)setTimeout(()=>sfx('tick'),parseFloat(h.style.animationDelay))});setTimeout(done,lowfx()?200:6*55+7*14+380)}
@@ -1709,7 +1714,7 @@ function pickStarter(){
     G.starter=who;G.turn=who;if(G.kind==='dama')G.lock=true;msg.textContent=`Inizia ${G.prof[who].name}!`;msg.classList.remove('pop');void msg.offsetWidth;msg.classList.add('pop');
     setTimeout(()=>{w.classList.remove('show');w.animate([{opacity:1},{opacity:0}],{duration:300,fill:'forwards'}).onfinish=()=>w.remove();if(!live(gid))return;G.lock=false;setBands();updateGhost();if(G.kind==='dama')damaTurn();else if(G.kind==='dadi')dadiNewRound();else{renderPowers();robotCheck()}},2000)});
 }
-function setBands(){[0,1].forEach(i=>{const b=$('#band'+i);if(!b)return;b.classList.toggle('on',!!G&&!G.over&&G.kind!=='riflessi'&&G.turn===i&&(G.moves.length>0||!G.lock));b.classList.toggle('thinking',!!G&&!!G.thinking&&G.turn===i)});
+function setBands(){if(G&&G.kind!=='riflessi'&&G.kind!=='dadi')requestAnimationFrame(centerTable);[0,1].forEach(i=>{const b=$('#band'+i);if(!b)return;b.classList.toggle('on',!!G&&!G.over&&G.kind!=='riflessi'&&G.turn===i&&(G.moves.length>0||!G.lock));b.classList.toggle('thinking',!!G&&!!G.thinking&&G.turn===i)});
   const u=$('#gUndo');if(u)u.disabled=!G||!G.moves.length||G.over||G.thinking||(!!G&&isRobot(G.prof[G.turn]))||(!!G&&vsRobot()&&!humanMoved())}
 const vsRobot=()=>!!G&&(isRobot(G.prof[0])||isRobot(G.prof[1]));
 function humanMoved(){if(!G)return false;if(G.kind==='dama')return G.moves.some(m=>!isRobot(G.prof[m.by]));return G.moves.some(m=>m.p!==undefined?!isRobot(G.prof[m.p]):!isRobot(G.prof[m.by]))}
