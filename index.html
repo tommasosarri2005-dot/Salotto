@@ -557,11 +557,24 @@ body.ingame .toast{bottom:auto;top:calc(var(--st) + 64px);transform:translate(-5
 .sema .sl{width:30px;height:30px;border-radius:50%;background:#3a1416;box-shadow:inset 0 3px 6px #0008;transition:background .05s,box-shadow .05s}
 .sema .sc.on .sl{background:radial-gradient(circle at 40% 35%,#ff8a80,#ff1f1f 55%,#b00000);box-shadow:0 0 14px #ff2a2a,0 0 30px #ff2a2a88}
 .rsig .via{font-family:'Bebas Neue';font-size:46px;color:#3CFF8A;letter-spacing:.06em;line-height:1}
+.htop{pointer-events:none;align-items:flex-start}.htop .hbtns{display:flex;flex-direction:column;gap:12px;pointer-events:auto}
+.rb .qm{font-weight:900;font-size:24px;line-height:1;font-family:Nunito}
+.rules h2{margin-bottom:4px}
+.rules details{background:var(--card2);border-radius:18px;margin-top:10px;overflow:hidden}
+.rules summary{list-style:none;display:flex;align-items:center;gap:12px;padding:12px 14px;font-weight:900;font-size:17px;cursor:pointer}
+.rules summary::-webkit-details-marker{display:none}
+.rules summary .ic{width:40px;height:40px;display:grid;place-items:center;font-size:24px;flex:none;border-radius:12px;background:var(--card)}
+.rules summary .cv{margin-left:auto;transition:transform .25s;opacity:.5;width:20px;height:20px}
+.rules details[open] summary .cv{transform:rotate(90deg)}
+.rules .rb2x{padding:0 16px 14px;font-size:15px;line-height:1.5;font-weight:600;color:var(--ink)}
+.rules .rb2x b{font-weight:900}
+.rules .rb2x ul{margin:6px 0 0;padding-left:18px}.rules .rb2x li{margin:4px 0}
+.rules .rb2x .tip{margin-top:8px;padding:8px 12px;border-radius:12px;background:var(--card);font-size:14px;color:var(--muted)}
 </style>
 </head>
 <body>
 <section id="home" class="screen">
-  <div class="topbar" style="background:none"><span style="flex:1"></span><button class="rb" id="setBtn" aria-label="Impostazioni"></button></div>
+  <div class="topbar htop" style="background:none"><span style="flex:1"></span><div class="hbtns"><button class="rb" id="setBtn" aria-label="Impostazioni"></button><button class="rb" id="infoBtn" aria-label="Regole dei giochi"></button></div></div>
   <div class="scroll" id="homeBody" style="padding-top:calc(var(--st) + 20px)"></div>
 </section>
 <section id="setup" class="screen">
@@ -1728,6 +1741,57 @@ function afterDouble(w){
 
 /* =================== IMPOSTAZIONI =================== */
 const THEMES=[['crema','Crema e blu notte','#F3EDE3','#1F3A5F','#E7DECF'],['notte','Notte morbida','#1E2230','#3A4366','#151823'],['menta','Menta','#DFF1E8','#2E8C7E','#CDE6DA'],['pesca','Pesca e corallo','#FBE3D3','#E0694F','#F2CDB8']];
+/* =================== REGOLE (aggiungere qui ogni nuovo gioco) =================== */
+const RULES={
+  forza4:{ic:'🔴',t:`<p>Fate a turno a lasciar cadere una pedina in una colonna: scende fino in fondo.</p>
+<ul><li>Vince chi mette in fila <b>4 pedine</b> del suo colore: in orizzontale, in verticale o in diagonale.</li>
+<li>Se la griglia si riempie senza 4 in fila è <b>pareggio</b>.</li>
+<li>Trascina il dito per scegliere la colonna, rilascia per far cadere la pedina.</li>
+<li>Se blocchi un 4 dell'avversario compare <b>Salvato!</b></li></ul>`},
+  caos:{ic:'💣',t:`<p>È Forza 4 con i <b>poteri</b>. Ognuno parte con 1 potere e ne guadagna un altro ogni 3 mosse sue (massimo 2). Usare un potere <b>vale come mossa</b>: niente pedina quel turno.</p>
+<ul><li>💣 <b>Bomba</b>: fai esplodere una pedina dell'avversario, quelle sopra scendono.</li>
+<li>🧱 <b>Blocco</b>: scegli una colonna che l'avversario non potrà usare al prossimo turno.</li>
+<li>🔄 <b>Scambio</b>: scambi una pedina sua con una tua.</li>
+<li>🌪️ <b>Terremoto</b>: tutte le pedine si rimescolano a caso dentro le loro colonne.</li></ul>
+<p>Se dopo un potere tutti e due avete 4 in fila, vince <b>chi ha usato il potere</b>.</p>
+<div class="tip">I poteri sono i bottoncini sotto il tuo nome. Tocca di nuovo un potere per annullarlo.</div>`},
+  dama:{ic:'⚪',t:`<p>Dama italiana su 8×8, si gioca solo sulle caselle scure. Ognuno ha 12 pedine.</p>
+<ul><li>Le pedine vanno <b>avanti in diagonale</b> di una casella.</li>
+<li>Si mangia saltando un pezzo avversario vicino, se dietro c'è una casella libera. Si possono fare <b>più prese di fila</b>.</li>
+<li><b>Mangiare è obbligatorio.</b> Se ci sono più prese possibili si sceglie: quella che mangia più pezzi, poi quella fatta con la dama, poi quella che mangia più dame, poi quella che incontra prima una dama.</li>
+<li>Una pedina che arriva in fondo diventa <b>dama</b> 👑: si muove avanti e indietro di una casella.</li>
+<li>Una pedina semplice <b>non può mangiare una dama</b>.</li>
+<li>Vince chi mangia tutti i pezzi dell'avversario o lo lascia senza mosse. Col tasto <b>Patta</b> potete chiudere in pareggio.</li></ul>
+<div class="tip">I pezzi che devono mangiare lampeggiano. Tocca un pezzo e poi la casella dove andare.</div>`},
+  riflessi:{ic:'🏁',t:`<p>Ognuno tiene il dito vicino alla <b>sua metà</b> dello schermo.</p>
+<ul><li>Si accendono <b>5 luci rosse</b> una alla volta, come la partenza della Formula 1.</li>
+<li>Quando si <b>spengono tutte</b> compare VIA!: vince il round chi tocca per primo.</li>
+<li>Se tocchi prima del via è <b>partenza anticipata</b>: il round va all'altro.</li>
+<li>Dal secondo round il semaforo fa i <b>trucchi</b>: una o due luci si spengono per un attimo. Chi tocca ci è cascato e perde il round.</li>
+<li>Vince il duello chi arriva per primo a <b>3 round</b>. Dopo ogni round c'è il replay al rallentatore con i millisecondi.</li></ul>`},
+  dadi:{ic:'🎲',t:`<p>Ognuno ha <b>5 dadi</b> nascosti. Gli <b>1 sono jolly</b> e valgono come qualsiasi numero.</p>
+<ul><li>A turno si punta su quanti dadi di un certo numero ci sono <b>sul tavolo, contando anche quelli dell'altro</b>. Esempio: "almeno 3 cinque".</li>
+<li>Ogni puntata deve essere più alta: <b>più dadi</b>, oppure stessi dadi ma con un <b>numero più alto</b>.</li>
+<li>Se non ci credi, premi <b>Bugiardo!</b>: si scoprono tutti i dadi e si contano.</li>
+<li>Se c'erano davvero, perde un dado chi ha detto bugiardo. Se non c'erano, lo perde chi aveva puntato.</li>
+<li>Chi perde il dado inizia il giro dopo. Chi resta senza dadi ha perso.</li></ul>
+<div class="tip">In due sullo stesso telefono: quando compare la tendina, l'altro si gira e non guarda!</div>`}
+};
+const RULES_EXTRA=[
+  {ic:'🏠',n:'Casa e trasferta',t:`<p>Ognuno ha due pedine: una <b>di casa</b> (colori caldi) e una <b>in trasferta</b> (colori freddi). A ogni partita casa e trasferta si scambiano. Chi inizia lo decide la carta che pescate all'inizio.</p>`},
+  {ic:'🏆',n:'Serie e posta in gioco',t:`<ul><li><b>Al meglio di 3 o di 5</b>: vince la serie chi arriva prima a 2 o a 3 partite. Ogni partita conta anche nel totale delle vittorie.</li>
+<li><b>Posta normale</b>: scrivete cosa vi giocate, il perdente paga.</li>
+<li><b>Posta segreta</b> 🙈: ognuno scrive di nascosto la sua. Alla fine il vincitore scopre la carta e sceglie: <b>Incasso</b>, oppure <b>Raddoppio</b> con una partita secca. Se vince il raddoppio la posta vale doppio, se lo perde la posta si annulla e nessuno deve niente.</li></ul>`},
+  {ic:'🤖',n:'Il Robot',t:`<p>Sceglilo come giocatore per giocare da solo: gioca tutti i giochi. È forte ma ogni tanto sbaglia, quindi si può battere. Contro di lui il tasto annulla torna alla tua ultima mossa. Nella Dama accetta la patta solo se non sta vincendo.</p>`}
+];
+function rulesSheet(){
+  const chev='<svg class="cv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>';
+  const sec=(ic,n,t)=>`<details><summary><span class="ic">${ic}</span>${n}${chev}</summary><div class="rb2x">${t}</div></details>`;
+  sheet(`<div class="rules"><h2>Come si gioca</h2><p class="sub">Tocca un gioco per leggere le regole.</p>
+    ${Object.keys(GAMES).filter(k=>RULES[k]).map(k=>sec(RULES[k].ic,GAMES[k],RULES[k].t)).join('')}
+    <div class="h" style="margin-top:18px">Come funziona Salotto</div>
+    ${RULES_EXTRA.map(r=>sec(r.ic,r.n,r.t)).join('')}</div>`);
+}
 function settings(){
   const mini=(bo,ho)=>{let s='';const pat={9:'a',15:'b',16:'a',22:'b',23:'a',24:'b',30:'a',31:'a',32:'b'};for(let i=0;i<35;i++)s+=`<i style="background:${pat[i]==='a'?'#E5484D':pat[i]==='b'?'#FFD23F':ho}"></i>`;return `<div class="tb" style="background:${bo}">${s}</div>`};
   const s=sheet(`<h2>Impostazioni</h2><div class="h">Tema</div><div class="themes">${THEMES.map(([k,n,bg,bo,ho])=>`<button class="th ${DB.settings.theme===k?'on':''}" data-th="${k}" style="background:${bg};color:${k==='notte'?'#F2F2F5':'#2A2620'}">${mini(bo,ho)}${n}</button>`).join('')}</div>
@@ -1754,7 +1818,7 @@ async function exportBackup(){const name=`salotto-backup-${new Date().toLocaleDa
 
 /* =================== AVVIO =================== */
 setInterval(()=>{if(lowfx()||!current||current==='editor'||current==='game')return;const avs=[...document.querySelectorAll('#'+current+' .av')];if(!avs.length)return;const a=pick(avs);a.classList.remove('hop');void a.offsetWidth;a.classList.add('hop');setTimeout(()=>a.classList.remove('hop'),700)},3200);
-$('#setBtn').innerHTML=I.gear;$('#setBtn').onclick=settings;
+$('#setBtn').innerHTML=I.gear;$('#setBtn').onclick=settings;$('#infoBtn').innerHTML='<span class="qm">?</span>';$('#infoBtn').onclick=rulesSheet;
 $('#suBack').innerHTML=I.back;$('#suBack').onclick=()=>{renderHome();show(setupBack==='pairs'?'pairs':'home',true)};
 $('#paBack').innerHTML=I.back;$('#paBack').onclick=()=>{renderHome();show('home',true)};
 $('#pBack').innerHTML=I.back;$('#pBack').onclick=()=>{renderHome();if(profBack==='pairs'){renderPair();show('pairs',true)}else show('home',true)};
