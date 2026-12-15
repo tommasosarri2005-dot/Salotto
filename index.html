@@ -516,8 +516,8 @@ body.ingame .toast{bottom:auto;top:calc(var(--st) + 64px);transform:translate(-5
 .bq{font-family:'Bebas Neue';font-size:56px;line-height:1}
 .bx{font-weight:900;font-size:26px;color:var(--muted)}
 .bf svg{width:50px;height:50px}
-.hist{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;margin-top:6px}
-.hist span{font-size:11px;font-weight:800;color:var(--muted);background:var(--card2);padding:3px 8px;border-radius:99px}
+.bidbox .hist{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;margin-top:6px}
+.bidbox .hist span{font-size:11px;font-weight:800;color:var(--muted);background:var(--card2);padding:3px 8px;border-radius:99px}
 .count{font-weight:900;font-size:18px;margin-top:4px}.count .num{font-size:30px}
 .verdict{font-weight:900;font-size:17px;margin-top:6px;color:#2E9E5B}
 .verdict.lie{color:var(--danger)}
@@ -675,11 +675,13 @@ body.ingame .toast{bottom:auto;top:calc(var(--st) + 64px);transform:translate(-5
 .sea.idle{filter:saturate(.75) brightness(.92)}
 .slayer{position:absolute;left:6px;top:6px;width:calc(var(--sc)*8);height:calc(var(--sc)*8);pointer-events:none}
 .slayer#play{pointer-events:auto}
-.ship{position:absolute;left:calc(var(--c)*var(--sc));top:calc(var(--r)*var(--sc));width:calc(var(--len)*var(--sc));height:var(--sc);transform-origin:0 0;transition:left .18s,top .18s}
+.ship{position:absolute;left:calc(var(--c)*var(--sc));top:calc(var(--r)*var(--sc));width:calc(var(--len)*var(--sc));height:var(--sc);transform-origin:0 0}
 .ship.vert{left:calc((var(--c) + 1)*var(--sc));transform:rotate(90deg)}
 .ship svg{width:100%;height:100%;display:block;overflow:visible;filter:drop-shadow(0 4px 3px #0007)}
 .ship{padding:calc(var(--sc)*.07) calc(var(--sc)*.05)}
-.ship.pl{cursor:grab;touch-action:none}.ship.drag{z-index:5;transition:none}.ship.drag svg{filter:drop-shadow(0 10px 8px #0006)}
+.ship.pl{cursor:grab;touch-action:none}.ship.drag{z-index:5}.ship.drag svg{filter:drop-shadow(0 12px 10px #0007);transform:scale(1.06)}.ship svg{transition:transform .15s}
+.shghost{position:absolute;left:calc(var(--c)*var(--sc));top:calc(var(--r)*var(--sc));width:calc(var(--w)*var(--sc));height:calc(var(--h)*var(--sc));border-radius:10px;border:2.5px dashed #B9F6CA;background:#69F0AE33;pointer-events:none;opacity:0;transition:opacity .12s}
+.shghost.on{opacity:1}.shghost.bad{border-color:#FF8A80;background:#FF525233}
 .ship.bad svg{filter:drop-shadow(0 0 4px #FF1744) drop-shadow(0 0 2px #FF1744)}
 .ship.wreck svg{filter:grayscale(.75) sepia(.35) brightness(.55);opacity:.88}
 .ship.sinking svg{animation:sink 1.6s ease-in both}
@@ -704,7 +706,7 @@ body.ingame .toast{bottom:auto;top:calc(var(--st) + 64px);transform:translate(-5
 .sunkban{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-6deg);background:#B71C1C;color:#fff;padding:8px 18px;border-radius:12px;text-align:center;z-index:6;box-shadow:0 6px 18px #0006;animation:sban 1.5s cubic-bezier(.3,1.5,.5,1) both;pointer-events:none}
 .sunkban b{display:block;font-family:'Bebas Neue';font-size:34px;letter-spacing:.05em;line-height:1}.sunkban span{font-weight:900;font-size:14px}
 @keyframes sban{0%{transform:translate(-50%,-50%) rotate(-6deg) scale(2.2);opacity:0}20%{transform:translate(-50%,-50%) rotate(-6deg) scale(1);opacity:1}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-60%) rotate(-6deg) scale(1)}}
-.nvplay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
+.nvplay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
 .seaw{display:flex;flex-direction:column;align-items:center}
 .sean{font-size:12px;font-weight:900;color:var(--muted);margin-bottom:4px;height:16px}
 #sw0 .sean{order:2;margin:4px 0 0}
@@ -712,7 +714,7 @@ body.ingame .toast{bottom:auto;top:calc(var(--st) + 64px);transform:translate(-5
 .nvh{font-weight:900;font-size:20px}.nvs{font-size:13px;font-weight:700;color:var(--muted);margin:4px 0 12px}
 .nvb{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:400px;margin-top:16px}
 .navart{width:110px;height:34px;margin-top:20px;transform:rotate(-14deg)}.navart svg{width:100%;height:100%;overflow:visible}
-.chplay{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:8px;padding:0 8px}
+.chplay{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;padding:0 8px}
 .chw{display:flex;flex-direction:column;gap:4px;align-items:center}
 #chw0 .chbar{order:2}
 .chbar{display:flex;align-items:center;gap:6px;width:calc(var(--cw)*6 + 25px);height:30px}
@@ -750,12 +752,12 @@ body.ingame .toast{bottom:auto;top:calc(var(--st) + 64px);transform:translate(-5
 .hmword{display:flex;gap:4px;justify-content:center;flex-wrap:nowrap}
 .hmword .sl{width:var(--sw);height:calc(var(--sw)*1.25);border-bottom:3px solid var(--ink);display:grid;place-items:center;font-weight:900;font-size:calc(var(--sw)*.72)}
 .hmword .sl.miss{color:var(--danger)}
-.kb{width:100%;max-width:420px;display:flex;flex-direction:column;gap:6px}
-.kr{display:flex;gap:5px;justify-content:center}
-.k{flex:1;max-width:38px;height:44px;border-radius:10px;background:var(--card);box-shadow:0 3px 0 var(--line);font-weight:900;font-size:17px;transition:background .2s,transform .1s,opacity .2s}
-.k:active{transform:translateY(2px);box-shadow:0 1px 0 var(--line)}
-.k.ok{background:#2E9E5B;color:#fff;box-shadow:0 3px 0 #1f6e3f;pointer-events:none}.k.no{background:var(--card2);color:var(--faint);box-shadow:none;pointer-events:none;text-decoration:line-through}
-.k.aim{transform:scale(1.15);background:var(--accent);color:var(--on)}
+.hkb{width:100%;max-width:420px;display:flex;flex-direction:column;gap:6px}
+.hkr{display:flex;gap:5px;justify-content:center}
+.hk{flex:1;max-width:38px;height:44px;border-radius:10px;background:var(--card);box-shadow:0 3px 0 var(--line);font-weight:900;font-size:17px;transition:background .2s,transform .1s,opacity .2s}
+.hk:active{transform:translateY(2px);box-shadow:0 1px 0 var(--line)}
+.hk.ok{background:#2E9E5B;color:#fff;box-shadow:0 3px 0 #1f6e3f;pointer-events:none}.hk.no{background:var(--card2);color:var(--faint);box-shadow:none;pointer-events:none;text-decoration:line-through}
+.hk.aim{transform:scale(1.15);background:var(--accent);color:var(--on)}
 /* ---- Nomi cose città ---- */
 .ncw{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
 .ncr{font-size:13px;font-weight:900;color:var(--muted)}
@@ -781,6 +783,10 @@ body.ingame .toast{bottom:auto;top:calc(var(--st) + 64px);transform:translate(-5
 .ncsum{text-align:center;font-family:'Bebas Neue';font-size:30px}
 .ncscore{text-align:center;font-size:14px;font-weight:700;color:var(--muted)}.ncscore b{color:var(--ink)}
 .ncfin{display:flex;align-items:center;gap:20px;font-weight:900}.ncfin div{text-align:center}.ncfin b{display:block;font-family:'Bebas Neue';font-size:72px;line-height:1}.ncfin span{font-size:40px;color:var(--faint)}
+.duelp{border-radius:20px;padding:6px 8px;background:color-mix(in srgb,var(--pc) 16%,var(--card));box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--pc) 45%,transparent)}
+.vsline{position:relative;width:100%;max-width:400px;height:22px;flex:none;display:flex;align-items:center;justify-content:center}
+.vsline::before{content:'';position:absolute;left:0;right:0;top:50%;height:2px;border-radius:2px;background:var(--line)}
+.vsline b{position:relative;background:var(--ink);color:var(--bg);font-family:'Bebas Neue';font-size:16px;letter-spacing:.06em;padding:2px 12px;border-radius:99px}
 </style>
 </head>
 <body>
@@ -1811,31 +1817,48 @@ function navPlace(i){return new Promise(res=>{const gid=G.id;let fleet=NV.random
     <div class="nvb"><button class="btn soft" id="nvRnd">🔀 A caso</button><button class="btn" id="nvOk">Pronto ✓</button></div></div>`;
   const sea=$('#psea'),lay=$('#play');
   const size=()=>{const a=$('#tableArea'),W=a.clientWidth-32,H=a.clientHeight-190;const cell=Math.floor(Math.min(W/NVN,H/NVN,48));sea.style.setProperty('--sc',cell+'px');return cell};let cell=size();
-  const draw=()=>{lay.innerHTML='';fleet.forEach((s,k)=>{const el=shipEl(s,col,'pl');el.dataset.k=k;lay.appendChild(el)})};draw();
+  const draw=()=>{lay.querySelectorAll('.ship').forEach(x=>x.remove());fleet.forEach((s,k)=>{const el=shipEl(s,col,'pl');el.dataset.k=k;lay.appendChild(el)})};draw();
+  const ghost=document.createElement('div');ghost.className='shghost';lay.appendChild(ghost);
+  const showGhost=(s,ok)=>{ghost.style.cssText=`--r:${s.r};--c:${s.c};--w:${s.v?1:s.len};--h:${s.v?s.len:1}`;ghost.classList.add('on');ghost.classList.toggle('bad',!ok)};
+  const hideGhost=()=>ghost.classList.remove('on');
   let drag=null;
-  lay.addEventListener('pointerdown',e=>{const el=e.target.closest('.ship');if(!el)return;e.preventDefault();cell=G.nvCell=size();const s=fleet[+el.dataset.k];
-    drag={el,s,x0:e.clientX,y0:e.clientY,moved:false};el.setPointerCapture(e.pointerId);el.classList.add('drag')});
-  lay.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x0,dy=e.clientY-drag.y0;if(Math.hypot(dx,dy)>6)drag.moved=true;if(!drag.moved)return;
-    drag.el.style.translate=`${dx}px ${dy}px`;const nr=drag.s.r+Math.round(dy/cell),nc=drag.s.c+Math.round(dx/cell);drag.el.classList.toggle('bad',!NV.ok(fleet,{...drag.s,r:nr,c:nc},drag.s))});
-  const end=e=>{if(!drag)return;const d=drag;drag=null;d.el.classList.remove('drag','bad');
-    if(!d.moved){const t={...d.s,v:!d.s.v};let done=false;for(const[dr,dc]of[[0,0],[0,-1],[-1,0],[0,-2],[-2,0],[0,-3],[-3,0]]){const u={...t,r:t.r+dr,c:t.c+dc};if(NV.ok(fleet,u,d.s)){Object.assign(d.s,u);done=true;break}}
-      if(done){sfx('flip');posShip(d.el,d.s)}else{sfx('draw');d.el.animate([{translate:'0 0'},{translate:'-5px 0'},{translate:'5px 0'},{translate:'0 0'}],{duration:260})}return}
+  lay.addEventListener('pointerdown',e=>{const el=e.target.closest('.ship');if(!el||drag)return;e.preventDefault();cell=size();const s=fleet[+el.dataset.k];
+    drag={el,s,x0:e.clientX,y0:e.clientY,moved:false,id:e.pointerId};try{el.setPointerCapture(e.pointerId)}catch(_){}});
+  lay.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;const dx=e.clientX-drag.x0,dy=e.clientY-drag.y0;
+    if(!drag.moved){if(Math.hypot(dx,dy)<7)return;drag.moved=true;drag.el.classList.add('drag');sfx('tick')}
+    drag.el.style.translate=`${dx}px ${dy}px`;
+    const t={...drag.s,r:drag.s.r+Math.round(dy/cell),c:drag.s.c+Math.round(dx/cell)};const inb=NV.cells(t).every(([r,c])=>NV.inb(r,c));
+    if(inb){const ok=NV.ok(fleet,t,drag.s);showGhost(t,ok);if(drag.lr!==t.r||drag.lc!==t.c){drag.lr=t.r;drag.lc=t.c;if(ok&&!lowfx())sfx('tick')}}else hideGhost()});
+  const end=e=>{if(!drag||(e&&e.pointerId!==drag.id))return;const d=drag;drag=null;hideGhost();
+    if(e.type==='pointercancel'){d.el.classList.remove('drag');d.el.style.translate='';return}
+    if(!d.moved){navRotate(d);return}
+    d.el.classList.remove('drag');
     const dx=e.clientX-d.x0,dy=e.clientY-d.y0,nr=d.s.r+Math.round(dy/cell),nc=d.s.c+Math.round(dx/cell);
-    if(NV.ok(fleet,{...d.s,r:nr,c:nc},d.s)){d.s.r=nr;d.s.c=nc;d.el.style.translate='';posShip(d.el,d.s);sfx('land',.6)}
-    else{sfx('draw');d.el.animate([{translate:`${dx}px ${dy}px`},{translate:'0 0'}],{duration:240,easing:'ease-out'});d.el.style.translate=''}};
+    if((nr!==d.s.r||nc!==d.s.c)&&NV.ok(fleet,{...d.s,r:nr,c:nc},d.s)){
+      const rx=dx-(nc-d.s.c)*cell,ry=dy-(nr-d.s.r)*cell;d.s.r=nr;d.s.c=nc;posShip(d.el,d.s);d.el.style.translate='';
+      d.el.animate([{translate:`${rx}px ${ry}px`},{translate:'0 0'}],{duration:170,easing:'cubic-bezier(.2,.8,.3,1)'});sfx('land',.6)}
+    else{d.el.style.translate='';d.el.animate([{translate:`${dx}px ${dy}px`},{translate:'0 0'}],{duration:Math.min(380,180+Math.hypot(dx,dy)),easing:'cubic-bezier(.3,1.25,.5,1)'});if(nr!==d.s.r||nc!==d.s.c)sfx('draw')}};
+  const navRotate=d=>{const s=d.s,L=s.len;if(L===1){d.el.animate([{scale:'1'},{scale:'1.15'},{scale:'1'}],{duration:220});return}
+    const cr=s.v?s.r+(L-1)/2:s.r,cc=s.v?s.c:s.c+(L-1)/2,v=!s.v;
+    const base=v?{r:Math.round(cr-(L-1)/2),c:Math.round(cc)}:{r:Math.round(cr),c:Math.round(cc-(L-1)/2)};
+    const offs=[[0,0]];for(let dd=1;dd<=4;dd++)for(let a=-dd;a<=dd;a++){const b=dd-Math.abs(a);offs.push([a,b]);if(b)offs.push([a,-b])}
+    let found=null;for(const[a,b]of offs){const t={...s,v,r:base.r+a,c:base.c+b};if(NV.ok(fleet,t,s)){found=t;break}}
+    if(!found){sfx('draw');d.el.animate([{translate:'0 0'},{translate:'-5px 0'},{translate:'5px 0'},{translate:'-3px 0'},{translate:'0 0'}],{duration:280});return}
+    Object.assign(s,found);posShip(d.el,s);sfx('flip');
+    d.el.animate([{scale:'.55',opacity:.3},{scale:'1.07',opacity:1,offset:.7},{scale:'1'}],{duration:300,easing:'cubic-bezier(.3,1.3,.5,1)'})};
   lay.addEventListener('pointerup',end);lay.addEventListener('pointercancel',end);
   $('#nvRnd').onclick=()=>{fleet=NV.random();draw();sfx('flip');lay.querySelectorAll('.ship').forEach((el,k)=>el.animate([{opacity:0,transform:'scale(.6)'},{opacity:1,transform:'none'}],{duration:260,delay:k*50,fill:'backwards'}))};
   $('#nvOk').onclick=()=>{if(!live(gid))return;sfx('pop');res(fleet.map(s=>({...s,hits:0,sunk:false})))};
 })}
 /* ---------- partita: due mari ---------- */
 function renderNavPlay(){
-  const sea=i=>`<div class="seaw" id="sw${i}"><div class="sean">Flotta di ${esc(G.prof[i].name)} <span id="left${i}">· 4 navi</span></div><div class="sea" id="sea${i}" data-i="${i}"><div class="waves"></div><div class="sgrid">${Array.from({length:NVN*NVN},(_,k)=>`<i data-r="${(k/NVN)|0}" data-c="${k%NVN}"></i>`).join('')}</div><div class="slayer" id="sl${i}"></div><div class="slayer mks" id="mk${i}"></div></div></div>`;
-  $('#tableArea').innerHTML=`<div class="nvplay">${sea(1)}${sea(0)}</div>`;
+  const sea=i=>`<div class="seaw duelp" id="sw${i}" style="--pc:${G.pcs[i].color}"><div class="sean">Flotta di ${esc(G.prof[i].name)} <span id="left${i}">· 4 navi</span></div><div class="sea" id="sea${i}" data-i="${i}"><div class="waves"></div><div class="sgrid">${Array.from({length:NVN*NVN},(_,k)=>`<i data-r="${(k/NVN)|0}" data-c="${k%NVN}"></i>`).join('')}</div><div class="slayer" id="sl${i}"></div><div class="slayer mks" id="mk${i}"></div></div></div>`;
+  $('#tableArea').innerHTML=`<div class="nvplay">${sea(1)}<div class="vsline"><b>VS</b></div>${sea(0)}</div>`;
   layoutNav();
   [0,1].forEach(i=>$('#sea'+i).addEventListener('pointerdown',e=>{const c=e.target.closest('.sgrid i');if(!c||!G||G.over||G.lock||G.thinking)return;const t=+e.currentTarget.dataset.i;if(t!==1-G.turn||isRobot(G.prof[G.turn]))return;navFire(G.turn,+c.dataset.r,+c.dataset.c)}));
   navMarks();
 }
-function layoutNav(){if(!G||!G.nv||G.nv.phase!=='play')return;const a=$('#tableArea'),W=a.clientWidth-28,H=a.clientHeight-2*22-18;const cell=Math.floor(Math.min(W/NVN,H/(NVN*2),46));document.querySelectorAll('.nvplay .sea').forEach(s=>s.style.setProperty('--sc',cell+'px'));G.cell=cell}
+function layoutNav(){if(!G||!G.nv||G.nv.phase!=='play')return;const a=$('#tableArea'),W=a.clientWidth-48,H=a.clientHeight-2*22-2*12-2*12-22-8;const cell=Math.floor(Math.min(W/NVN,H/(NVN*2),46));document.querySelectorAll('.nvplay .sea').forEach(s=>s.style.setProperty('--sc',cell+'px'));G.cell=cell}
 function navLeft(i){return G.nv.fleets[i].filter(s=>!s.sunk).length}
 function navMarks(){[0,1].forEach(i=>{const L=$('#left'+i);if(L){const n=navLeft(i);L.textContent=`· ${n} ${n===1?'nave':'navi'}`}});
   if(!G.nv||G.nv.phase!=='play')return;[0,1].forEach(i=>{const s=$('#sea'+i);if(s){s.classList.toggle('target',!G.over&&!G.lock&&i===1-G.turn);s.classList.toggle('idle',G.over||i===G.turn)}})}
@@ -2004,9 +2027,9 @@ function chiShowSecret(i){return new Promise(res=>{const ch=CHI[G.ch.secret[i]];
   document.body.appendChild(w);w.querySelector('.chbig').animate([{transform:'rotateY(90deg) scale(.7)'},{transform:'none'}],{duration:450,easing:'cubic-bezier(.3,1.3,.5,1)'});
   w.querySelector('#vcOk').onclick=()=>{sfx('pop');w.classList.remove('on');setTimeout(()=>w.remove(),250);res()}})}
 function renderChiPlay(){
-  const board=i=>`<div class="chw" id="chw${i}"><div class="chbar"><button class="chmine" data-i="${i}">👁 Il mio</button><span class="chn">${esc(G.prof[i].name)} · <b id="chl${i}">24</b> rimasti</span><button class="chgo" data-i="${i}">Indovino!</button></div>
+  const board=i=>`<div class="chw duelp" id="chw${i}" style="--pc:${G.pcs[i].color}"><div class="chbar"><button class="chmine" data-i="${i}">👁 Il mio</button><span class="chn">${esc(G.prof[i].name)} · <b id="chl${i}">24</b> rimasti</span><button class="chgo" data-i="${i}">Indovino!</button></div>
     <div class="chb" id="chb${i}">${G.ch.order.map(k=>`<button class="chc" data-k="${k}"><div class="in"><div class="fr">${faceSVG(CHI[k])}<span>${CHI[k].n}</span></div><div class="bk"></div></div></button>`).join('')}</div></div>`;
-  $('#tableArea').innerHTML=`<div class="chplay">${board(1)}${board(0)}</div>`;layoutChi();
+  $('#tableArea').innerHTML=`<div class="chplay">${board(1)}<div class="vsline"><b>VS</b></div>${board(0)}</div>`;layoutChi();
   [0,1].forEach(i=>{const B=$('#chb'+i);
     B.querySelectorAll('.chc').forEach(c=>c.onclick=()=>{if(!G||G.over||G.lock)return;const k=+c.dataset.k;
       if(G.ch.guess[i]){chiGuess(i,k);return}
@@ -2018,7 +2041,7 @@ function renderChiPlay(){
     document.querySelector(`.chgo[data-i="${i}"]`).onclick=()=>{if(!G||G.over||G.lock)return;G.ch.guess[i]=!G.ch.guess[i];$('#chw'+i).classList.toggle('guessing',G.ch.guess[i]);
       document.querySelector(`.chgo[data-i="${i}"]`).textContent=G.ch.guess[i]?'Annulla':'Indovino!';if(G.ch.guess[i]){sfx('tick');toast(`${G.prof[i].name}: tocca il personaggio dell'altro`)}}});
 }
-function layoutChi(){const a=$('#tableArea');if(!a||!$('.chplay'))return;const W=a.clientWidth-20,H=a.clientHeight-2*34-14;const cw=Math.floor(Math.min(W/6-4,(H/2/4-4)/1.18,64));document.querySelector('.chplay').style.setProperty('--cw',cw+'px')}
+function layoutChi(){const a=$('#tableArea');if(!a||!$('.chplay'))return;const W=a.clientWidth-40,H=a.clientHeight-2*34-2*14-22-10;const cw=Math.floor(Math.min(W/6-5,(H/2/4-5)/1.18,64));document.querySelector('.chplay').style.setProperty('--cw',cw+'px')}
 async function chiGuess(i,k){const ch=CHI[k],opp=1-i;
   const ok=await confirmSheet(`È ${ch.n}?`,`Se sbagli perdi subito la partita.`,'Sì, è lui/lei');if(!ok||!G||G.over)return;
   G.ch.guess[i]=false;$('#chw'+i).classList.remove('guessing');document.querySelector(`.chgo[data-i="${i}"]`).textContent='Indovino!';
@@ -2071,12 +2094,12 @@ function renderHm(){const H=G.hm;
     ${H.hint?`<div class="hmhint">Indizio: <b>${esc(H.hint)}</b></div>`:''}
     <div class="hmmid">${hmGallows()}<div class="hmerr"><b id="hmEr">0</b>/${HM_MAX}<span>errori</span></div></div>
     <div class="hmword" id="hmWord">${[...H.word].map((ch,i)=>`<span class="sl" data-i="${i}"><b></b></span>`).join('')}</div>
-    <div class="kb" id="hmKb">${rows.map(r=>`<div class="kr">${[...r].map(l=>`<button class="k" data-l="${l}">${l}</button>`).join('')}</div>`).join('')}</div></div>`;
+    <div class="hkb" id="hmKb">${rows.map(r=>`<div class="hkr">${[...r].map(l=>`<button class="hk" data-l="${l}">${l}</button>`).join('')}</div>`).join('')}</div></div>`;
   const len=H.word.length,a=$('#tableArea'),sw=Math.min(36,Math.floor((a.clientWidth-30)/len)-4);$('#hmWord').style.setProperty('--sw',sw+'px');
-  $('#hmKb').querySelectorAll('.k').forEach(b=>b.onclick=()=>{if(!G||G.over||G.lock||H.done||isRobot(G.prof[H.g]))return;hmGuess(b.dataset.l)});
+  $('#hmKb').querySelectorAll('.hk').forEach(b=>b.onclick=()=>{if(!G||G.over||G.lock||H.done||isRobot(G.prof[H.g]))return;hmGuess(b.dataset.l)});
   $('#hmWord').animate([{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{duration:350});
 }
-function hmGuess(l){const H=G.hm;if(H.guessed.has(l)||H.done)return;H.guessed.add(l);const k=document.querySelector(`.k[data-l="${l}"]`);
+function hmGuess(l){const H=G.hm;if(H.guessed.has(l)||H.done)return;H.guessed.add(l);const k=document.querySelector(`.hk[data-l="${l}"]`);
   if(H.word.includes(l)){k.classList.add('ok');sfx('pop');[...H.word].forEach((ch,i)=>{if(ch===l){const s=document.querySelector(`#hmWord .sl[data-i="${i}"]`);s.querySelector('b').textContent=l;s.classList.add('on');s.animate([{transform:'translateY(-10px) scale(1.3)'},{transform:'none'}],{duration:320,delay:i*40,easing:'cubic-bezier(.3,1.5,.5,1)'})}});
     if([...H.word].every(ch=>H.guessed.has(ch)))hmEnd(true)}
   else{k.classList.add('no');H.wrong++;sfx('draw');const pts=document.querySelectorAll('#tableArea .hmg .pt');if(pts[H.wrong-1])pts[H.wrong-1].classList.add('on');$('#hmEr').textContent=H.wrong;
@@ -2100,7 +2123,7 @@ function hmRobot(){const H=G.hm,gid=G.id;
       const cands=Object.values(HM_WORDS).flat().filter(w=>w.length===pat.length&&[...w].every((ch,i)=>pat[i]?ch===pat[i]:!H.guessed.has(ch))&&!bad.some(l=>w.includes(l)));
       let l=null;if(cands.length){const cnt={};cands.forEach(w=>new Set(w).forEach(ch=>{if(!H.guessed.has(ch))cnt[ch]=(cnt[ch]||0)+1}));const ks=Object.keys(cnt).sort((x,y)=>cnt[y]-cnt[x]);if(ks.length)l=Math.random()<.85?ks[0]:ks[Math.min(ks.length-1,1)]}
       if(!l)l=[...HM_FREQ].find(x=>!H.guessed.has(x));
-      const k=document.querySelector(`.k[data-l="${l}"]`);if(k){k.classList.add('aim');setTimeout(()=>k.classList.remove('aim'),300)}
+      const k=document.querySelector(`.hk[data-l="${l}"]`);if(k){k.classList.add('aim');setTimeout(()=>k.classList.remove('aim'),300)}
       setTimeout(()=>{if(!live(gid))return;hmGuess(l);setBands();step()},320)},700+Math.random()*500)};
   step()}
 
